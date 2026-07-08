@@ -1,8 +1,18 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 
+// UPDATED FOR CLOUD HOSTING: Added headless browser arguments
 const client = new Client({
-    authStrategy: new LocalAuth()
+    authStrategy: new LocalAuth(),
+    puppeteer: {
+        headless: true,
+        args: [
+            '--no-sandbox', 
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage',
+            '--disable-gpu'
+        ]
+    }
 });
 
 client.on('qr', (qr) => {
@@ -25,11 +35,11 @@ client.on('message', async (msg) => {
     if (incomingText === '.menu') {
         const menuText = 
 `🤖 *Welcome to the Bot Menu created by the nugget lord!* 🤖
-s
-Here are the commands you can use:
-hi
-.nugget NUGGETS ARE THE BEST
 
+Here are the commands you can use:
+👉 *hi*
+👉 *.nugget NUGGETS ARE THE BEST*
+👉 *!ping*
 
 _Type any command exactly as shown above!_`;
         
@@ -46,8 +56,8 @@ _Type any command exactly as shown above!_`;
         await msg.reply('The Nugget lord is here');
     }
 
-    // Command: .nugget
-    if (incomingText === '.nugget') {
+    // Command: .nugget (Triggers even if they add extra text)
+    if (incomingText.startsWith('.nugget')) {
         await msg.reply('NUGGETS ARE THE BEST!');
     }
 });
@@ -67,7 +77,7 @@ client.on('message_create', async (msg) => {
         if (incomingText === 'hi' || incomingText === 'hello') {
             await msg.reply('MASTER');
         }
-        if (incomingText === '.nugget') {
+        if (incomingText.startsWith('.nugget')) {
             await msg.reply('REBUILD THE NUGGET ARMY');
         }
     }
